@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="es-MX">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f7f5ed">
+    <title>Suma de canicas · ISMACE</title>
+    <link rel="stylesheet" href="style.css">
+    <script defer src="script.js"></script>
+</head>
+
+<body>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <symbol id="ico-audio" viewBox="0 0 24 24">
+                <path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14" />
+            </symbol>
+            <symbol id="ico-muted" viewBox="0 0 24 24">
+                <path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6" />
+            </symbol>
+            <symbol id="ico-help" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 2.8v.1" />
+            </symbol>
+            <symbol id="ico-pause" viewBox="0 0 24 24">
+                <path d="M8 5v14m8-14v14" stroke-width="4" />
+            </symbol>
+            <symbol id="ico-play" viewBox="0 0 24 24">
+                <path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none" />
+            </symbol>
+            <symbol id="ico-reset" viewBox="0 0 24 24">
+                <path d="M4 5v6h6m-6-1a8 8 0 1 1 1 7" />
+            </symbol>
+            <symbol id="ico-star" viewBox="0 0 24 24">
+                <path d="m12 2 3 6.2 6.9 1-5 4.9 1.2 6.9-6.1-3.3L5.9 21l1.2-6.9-5-4.9 6.9-1z" />
+            </symbol>
+            <symbol id="ico-free" viewBox="0 0 24 24">
+                <path d="M9 8c-2-3-5-3-6 0l-1 8c-.5 3 2 4 4 2l3-3h6l3 3c2 2 4.5 1 4-2l-1-8c-1-3-4-3-6 0z" />
+                <path d="M7 9v4m-2-2h4m7-.5h.1m2.3 2h.1" />
+            </symbol>
+            <symbol id="ico-tap" viewBox="0 0 24 24">
+                <path d="M9 14V6a2 2 0 0 1 4 0v6l2-1 5 2q2 1 1 4l-2 5H11l-7-7a2 2 0 0 1 3-2zM4 7l-2-1m4-3L5 1" />
+            </symbol>
+            <symbol id="ico-close" viewBox="0 0 24 24">
+                <path d="m6 6 12 12m0-12L6 18" />
+            </symbol>
+            <symbol id="ico-next" viewBox="0 0 24 24">
+                <path d="m9 5 7 7-7 7" />
+            </symbol>
+            <symbol id="uva" viewBox="0 0 100 100">
+                <g stroke="#514166" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m37 75-3 13-7 1m29-13 4 12h6M24 52q-9 1-12-6m59 3q8 0 12-11" fill="none" />
+                    <path d="M48 31q-2-12 8-21" fill="none" stroke-width="5" />
+                    <path d="M49 23Q30 23 27 9q15-3 22 14z" fill="#80bd8e" />
+                    <path
+                        d="M47 22q8-5 18 0 10 3 12 16 5 13-3 21-1 13-13 16-5 12-14 12T31 75q-13-4-14-16-10-13-1-26 6-11 19-10 6-4 12-1z"
+                        fill="#ad8ae0" />
+                    <path d="M23 35q4-6 11-7m28 2q7 2 8 7" fill="none" stroke="#e9d5ff" stroke-width="4" />
+                    <path d="M35 46v4m21-4v4m-16 6q5 6 11-1" fill="none" stroke-width="3.1" />
+                    <path d="M27 62q3 6 9 6m20 5q5-1 6-5" fill="none" stroke="#8b69b6" />
+                    <g fill="#e7a4be" stroke="none">
+                        <ellipse cx="28" cy="54" rx="4" ry="2.4" />
+                        <ellipse cx="62" cy="53" rx="4" ry="2.4" />
+                    </g>
+                </g>
+            </symbol>
+            <symbol id="pera" viewBox="0 0 100 100">
+                <g stroke="#39574b" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m39 80-2 9-7 1m24-11 3 10h7M27 60q-10 0-14-10m56 10q10-1 14-10" fill="none" />
+                    <path d="M49 27q-2-12 5-18" fill="none" stroke-width="5" />
+                    <path d="M49 21Q34 21 29 9q14-3 20 12z" fill="#68aa7a" />
+                    <path
+                        d="M48 22c13 0 14 13 19 25 4 8 11 15 8 25-3 12-17 15-27 15-17 0-30-6-30-20 0-10 9-18 14-29 3-10 7-16 16-16z"
+                        fill="#a7d886" />
+                    <path d="M38 33q-3 4-4 9" stroke="#e1f4c6" stroke-width="5" fill="none" />
+                    <path d="M37 55v4m20-4v4m-15 4q5 6 10-1" fill="none" stroke-width="3.1" />
+                    <g fill="#e7a99f" stroke="none">
+                        <ellipse cx="31" cy="62" rx="4" ry="2.5" />
+                        <ellipse cx="63" cy="61" rx="4" ry="2.5" />
+                    </g>
+                </g>
+            </symbol>
+        </defs>
+    </svg>
+    <main class="game">
+        <header class="top">
+            <div class="identity"><svg class="logo" viewBox="0 0 52 52" aria-hidden="true">
+                    <rect x="2" y="3" width="48" height="47" rx="15" fill="#364d50" />
+                    <path d="M14 19v3l12 10 12-10v-3m-12 12v9" fill="none" stroke="#fff4d8" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="4.5" />
+                    <circle cx="14" cy="13" r="4.3" fill="#c6a2e7" />
+                    <circle cx="38" cy="13" r="4.3" fill="#a6daa8" />
+                </svg>
+                <div><span class="brand">ISMACE</span>
+                    <h1>Suma de canicas</h1>
+                </div>
+            </div>
+            <div class="top-tools"><button id="sound" class="round" type="button" aria-label="Silenciar sonidos"
+                    title="Silenciar sonidos"><svg class="icon" aria-hidden="true">
+                        <use href="#ico-audio" />
+                    </svg></button><button id="help-button" class="round" type="button" aria-label="Cómo jugar"
+                    title="Cómo jugar"><svg class="icon" aria-hidden="true">
+                        <use href="#ico-help" />
+                    </svg></button></div>
+        </header>
+        <section class="console" aria-label="Juego de sumar canicas">
+            <div class="field">
+                <svg class="scenery" viewBox="0 0 900 430" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="sky" x2="0" y2="1">
+                            <stop stop-color="#d8efe7" />
+                            <stop offset=".75" stop-color="#eff5d8" />
+                            <stop offset="1" stop-color="#f1edcc" />
+                        </linearGradient>
+                        <g id="cloud" fill="#fffef0">
+                            <path d="M0 14q2-8 13-7 4-12 18-11 13 0 16 11 11-5 18 7z" />
+                        </g>
+                        <g id="sprig" fill="none" stroke="#6e9a78" stroke-width="2.4" stroke-linecap="round">
+                            <path d="M0 0q-1-13 4-23m-4 15q-9 0-10-9 8 0 10 9zm1-6q1-8 10-9-2 8-10 9z" fill="#a0c495" />
+                        </g>
+                        <g id="blossom">
+                            <path d="M0 4v10" stroke="#719b71" stroke-width="2" />
+                            <path d="M0-3c-7-9-12 1-6 3-8 4-2 10 3 5 0 8 8 8 8 0 7 4 11-3 5-6 3-7-5-10-8-2z"
+                                fill="#fff8dd" />
+                            <circle r="2.7" fill="#dfbb63" />
+                        </g>
+                    </defs>
+                    <rect width="900" height="430" fill="url(#sky)" />
+                    <g opacity=".87">
+                        <use href="#cloud" transform="translate(70 77) scale(1.45)" />
+                        <use href="#cloud" transform="translate(700 62) scale(1.1)" />
+                        <use href="#cloud" transform="translate(211 122) scale(.67)" />
+                        <use href="#cloud" transform="translate(810 142) scale(.72)" />
+                    </g>
+                    <path d="M0 252q120-105 261-31t249 22q101-52 207-45t183 28v204H0z" fill="#c4dfbc" />
+                    <path d="M0 277q105 11 213-26t248 13q118 51 225 0t214-6v172H0z" fill="#a8cfaa" />
+                    <path d="M0 316q184-47 329-11t305 7q130-39 266-18v136H0z" fill="#d6e5af" />
+                    <path d="M0 363q151-36 322-12t342 7q137-24 236-20v92H0z" fill="#bed69e" />
+                    <g opacity=".92">
+                        <use href="#sprig" transform="translate(50 331) rotate(-15) scale(1.3)" />
+                        <use href="#sprig" transform="translate(854 321) rotate(13) scale(1.2)" />
+                        <use href="#blossom" transform="translate(120 348) scale(.9)" />
+                        <use href="#blossom" transform="translate(135 356) scale(.7)" />
+                        <use href="#blossom" transform="translate(766 350)" />
+                        <use href="#sprig" transform="translate(710 367) scale(.7)" />
+                        <use href="#sprig" transform="translate(215 383) scale(.8)" />
+                    </g>
+                </svg>
+                <div id="hint"><span id="hint-icon"><svg class="icon" aria-hidden="true">
+                            <use href="#ico-tap" />
+                        </svg></span><span id="hint-text">¡Toca una caja!</span><span id="goals" hidden></span></div>
+                <div class="toy"><svg id="machine" viewBox="0 0 400 344" aria-hidden="true"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <radialGradient id="berry" cx=".32" cy=".24" r=".85">
+                                <stop stop-color="#ead9ff" />
+                                <stop offset=".38" stop-color="#bf9aed" />
+                                <stop offset="1" stop-color="#8d61c1" />
+                            </radialGradient>
+                            <radialGradient id="leaf" cx=".32" cy=".24" r=".85">
+                                <stop stop-color="#d5f8c4" />
+                                <stop offset=".4" stop-color="#a0dc9e" />
+                                <stop offset="1" stop-color="#60b785" />
+                            </radialGradient>
+                            <linearGradient id="lilac-glass">
+                                <stop stop-color="#cfc1ec" />
+                                <stop offset=".28" stop-color="#faf4ff" />
+                                <stop offset=".76" stop-color="#e7dcfa" />
+                                <stop offset="1" stop-color="#c9b6e6" />
+                            </linearGradient>
+                            <linearGradient id="mint-glass">
+                                <stop stop-color="#a1d0b7" />
+                                <stop offset=".3" stop-color="#f2fff3" />
+                                <stop offset=".72" stop-color="#dbf1d8" />
+                                <stop offset="1" stop-color="#b1d9bb" />
+                            </linearGradient>
+                            <linearGradient id="tray-glass" x2=".9" y2=".4">
+                                <stop stop-color="#c3d8cc" />
+                                <stop offset=".22" stop-color="#f7f9df" />
+                                <stop offset=".78" stop-color="#ecf3d9" />
+                                <stop offset="1" stop-color="#bdd1bb" />
+                            </linearGradient>
+                            <g id="ball-purple">
+                                <circle r="9.2" fill="url(#berry)" stroke="#60477f" stroke-width="1.45" />
+                                <path d="M-6.5 4q4-1 6-6 2-4 6-3-3 1-4 5T-6.5 4" fill="#f8ecff" />
+                                <circle cx="-3.6" cy="-4.5" r="1.6" fill="white" />
+                            </g>
+                            <g id="ball-green">
+                                <circle r="9.2" fill="url(#leaf)" stroke="#39674f" stroke-width="1.45" />
+                                <circle cx="2.8" cy="3" r="2.5" fill="#e9ffcf" />
+                                <circle cx="-3.4" cy="-4.5" r="1.7" fill="white" />
+                            </g>
+                            <g id="screw">
+                                <circle r="2.4" fill="#fcf2d8" stroke="#766746" stroke-width="1" />
+                                <path d="m-1 1 2-2" stroke="#766746" stroke-width="1" />
+                            </g>
+                        </defs>
+                        <ellipse cx="200" cy="334" rx="137" ry="7" fill="#538378" opacity=".20" />
+                        <g stroke-linejoin="round">
+                            <path id="path-purple" d="M93 123v10q0 10 12 16l81 43q14 7 14 23" fill="none"
+                                stroke="#354b55" stroke-width="30" />
+                            <path d="M93 123v10q0 10 12 16l81 43q14 7 14 23" fill="none" stroke="#b8a6d6"
+                                stroke-width="25" />
+                            <path d="M93 123v10q0 10 12 16l81 43q14 7 14 23" fill="none" stroke="#eee5f8"
+                                stroke-width="17" />
+                            <path d="m109 145 56 29" stroke="white" stroke-width="2.6" stroke-linecap="round"
+                                fill="none" />
+                            <path id="path-green" d="M307 123v10q0 10-12 16l-81 43q-14 7-14 23" fill="none"
+                                stroke="#354b55" stroke-width="30" />
+                            <path d="M307 123v10q0 10-12 16l-81 43q-14 7-14 23" fill="none" stroke="#9ec8ad"
+                                stroke-width="25" />
+                            <path d="M307 123v10q0 10-12 16l-81 43q-14 7-14 23" fill="none" stroke="#e0f4df"
+                                stroke-width="17" />
+                            <path d="m291 145-55 29" stroke="white" stroke-width="2.6" stroke-linecap="round"
+                                fill="none" />
+                        </g>
+                        <path d="M200 210v43" stroke="#354b55" stroke-width="30" />
+                        <path d="M200 209v44" stroke="#b6c7bb" stroke-width="25" />
+                        <path d="M200 208v44" stroke="#eef4e6" stroke-width="17" />
+                        <g id="bowl-purple" transform="translate(93 0)" stroke="#364954" stroke-width="2.7"
+                            stroke-linejoin="round">
+                            <path d="M-62 52h124l-5 39q-1 9-10 13l-32 15v9h-30v-9l-32-15q-9-4-10-13z"
+                                fill="url(#lilac-glass)" />
+                            <path d="m-52 66 3 19m2 7 1 3" stroke="white" stroke-width="4" stroke-linecap="round"
+                                fill="none" />
+                            <g id="queue-purple" stroke="none"></g>
+                            <rect x="-18" y="119" width="36" height="12" rx="4" fill="#9876c9" />
+                            <g class="lid">
+                                <rect x="-65" y="44" width="130" height="16" rx="6" fill="#9876c9" />
+                                <path d="M-57 49h27m-22 6h8" stroke="#dfc7f6" stroke-width="2.6"
+                                    stroke-linecap="round" />
+                                <rect x="-26" y="13" width="52" height="37" rx="14" fill="#7654a4" />
+                                <rect x="-26" y="7" width="52" height="36" rx="14" fill="#9876c9" />
+                                <path d="M-16 15q3-3 8-3" fill="none" stroke="#dfc7f6" stroke-linecap="round" />
+                                <path d="M-8 25H8M0 17v16" stroke="white" stroke-width="6" stroke-linecap="round" />
+                            </g>
+                        </g>
+                        <g id="bowl-green" transform="translate(307 0)" stroke="#364954" stroke-width="2.7"
+                            stroke-linejoin="round">
+                            <path d="M-62 52h124l-5 39q-1 9-10 13l-32 15v9h-30v-9l-32-15q-9-4-10-13z"
+                                fill="url(#mint-glass)" />
+                            <path d="m-52 66 3 19m2 7 1 3" stroke="white" stroke-width="4" stroke-linecap="round"
+                                fill="none" />
+                            <g id="queue-green" stroke="none"></g>
+                            <rect x="-18" y="119" width="36" height="12" rx="4" fill="#6db587" />
+                            <g class="lid">
+                                <rect x="-65" y="44" width="130" height="16" rx="6" fill="#6db587" />
+                                <path d="M-57 49h27m-22 6h8" stroke="#c7eab7" stroke-width="2.6"
+                                    stroke-linecap="round" />
+                                <rect x="-26" y="13" width="52" height="37" rx="14" fill="#4c8a68" />
+                                <rect x="-26" y="7" width="52" height="36" rx="14" fill="#6db587" />
+                                <path d="M-16 15q3-3 8-3" fill="none" stroke="#c7eab7" stroke-linecap="round" />
+                                <path d="M-8 25H8M0 17v16" stroke="white" stroke-width="6" stroke-linecap="round" />
+                            </g>
+                        </g>
+                        <g stroke="#3c4d4b" stroke-width="2.5">
+                            <rect x="92" y="316" width="31" height="15" rx="5" fill="#799983" />
+                            <rect x="277" y="316" width="31" height="15" rx="5" fill="#799983" />
+                            <path d="M75 244h250l-8 67q-1 9-11 9H94q-10 0-11-9z" fill="url(#tray-glass)" />
+                            <rect x="71" y="240" width="258" height="11" rx="5" fill="#94bfa1" />
+                            <path d="M82 244h134" stroke="#d7e6c6" stroke-linecap="round" stroke-width="2.6" />
+                            <path d="m88 257 2 17m1 6 1 4" stroke="white" stroke-linecap="round" stroke-width="3.5" />
+                        </g>
+                        <g id="collected"></g>
+                        <g id="moving"></g>
+                        <g stroke="#3c4d4b" stroke-width="2.5">
+                            <rect x="82" y="315" width="236" height="11" rx="5" fill="#86ae92" />
+                            <path d="M91 319h89" stroke="#cadaae" stroke-width="2.5" stroke-linecap="round" />
+                        </g>
+                        <g transform="translate(200 204)" stroke="#514d4a" stroke-width="2.3">
+                            <rect x="-28" y="-14" width="63" height="32" rx="8" fill="#d5b47d" />
+                            <rect x="-28" y="-18" width="63" height="32" rx="8" fill="#f3d690" />
+                            <rect x="-4" y="-13" width="31" height="22" rx="5" fill="#344d50" stroke-width="1.5" />
+                            <use href="#screw" x="30" y="-13" />
+                            <g transform="translate(-22 -2)">
+                                <g id="gear">
+                                    <path
+                                        d="m-4-16 8 0 1 4 4 2 4-1 4 6-3 3v4l3 3-4 6-4-1-4 2-1 4h-8l-1-4-4-2-4 1-4-6 3-3v-4l-3-3 4-6 4 1 4-2z"
+                                        fill="#ecbc62" />
+                                    <circle r="7.4" fill="#f7df9b" />
+                                    <circle r="2.3" fill="#927e60" stroke-width="1.5" />
+                                </g>
+                            </g>
+                            <text x="11" y="3.8" text-anchor="middle" fill="#fff9df" stroke="none"
+                                font-family="Trebuchet MS, sans-serif" font-size="16" font-weight="bold"
+                                id="counter">0</text>
+                        </g>
+                    </svg>
+                    <button class="hopper-hit purple" id="add-purple" type="button"
+                        aria-label="Añadir una canica morada" title="Añadir una canica morada"></button><button
+                        class="hopper-hit green" id="add-green" type="button" aria-label="Añadir una canica verde"
+                        title="Añadir una canica verde"></button>
+                </div>
+                <svg class="friend left" viewBox="0 0 100 100" aria-hidden="true">
+                    <use href="#uva" />
+                </svg><svg class="friend right" viewBox="0 0 100 100" aria-hidden="true">
+                    <use href="#pera" />
+                </svg>
+                <div class="score" aria-label="Canicas reunidas"><span class="score-part purple"><i
+                            class="orb"></i><output id="score-purple">0</output></span><b>+</b><span
+                        class="score-part green"><i class="orb"></i><output
+                            id="score-green">0</output></span><b>=</b><strong id="score-total">0</strong></div>
+            </div>
+            <footer class="dock">
+                <div class="modes" role="group" aria-label="Modo de juego"><button id="free-mode" aria-pressed="true"
+                        type="button"><svg class="icon" aria-hidden="true">
+                            <use href="#ico-free" />
+                        </svg>Libre</button><button id="challenge-mode" aria-pressed="false" type="button"><svg
+                            class="icon" aria-hidden="true">
+                            <use href="#ico-star" />
+                        </svg>Retos</button></div>
+                <div class="transport"><button id="pause" class="round" type="button" aria-label="Pausar la caída"
+                        title="Pausar la caída"><svg class="icon" aria-hidden="true">
+                            <use href="#ico-pause" />
+                        </svg></button><button id="reset" class="round" type="button" aria-label="Empezar de nuevo"
+                        title="Empezar de nuevo"><svg class="icon" aria-hidden="true">
+                            <use href="#ico-reset" />
+                        </svg></button></div>
+            </footer>
+        </section>
+        <div class="sr" id="status" role="status" aria-live="polite" aria-atomic="true"></div>
+    </main>
+    <dialog id="guide" aria-labelledby="story-title">
+        <div class="guide-top"><strong>Cómo jugar</strong><button id="close-guide" class="round" type="button"
+                aria-label="Cerrar" title="Cerrar"><svg class="icon" aria-hidden="true">
+                    <use href="#ico-close" />
+                </svg></button></div>
+        <div class="story-art"><svg viewBox="0 0 100 100" aria-hidden="true">
+                <use id="story-fruit" href="#uva" />
+            </svg><span id="story-demo" aria-hidden="true"></span></div>
+        <h2 id="story-title"></h2>
+        <p id="story-text"></p>
+        <div class="guide-actions"><button id="listen" class="round" type="button" aria-label="Escuchar la historia"
+                title="Escuchar la historia"><svg class="icon" aria-hidden="true">
+                    <use href="#ico-audio" />
+                </svg></button><button id="next" type="button">Siguiente</button></div><small id="voice-note"
+            role="status"></small>
+    </dialog>
+</body>
+
+</html>
