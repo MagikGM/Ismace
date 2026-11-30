@@ -8,7 +8,7 @@ const guide = byId("guide");
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 const freshCounts = () => ({ purple: 0, green: 0 });
 const state = {
-  mode: "free", paused: false, sound: true, round: 0, goal: freshCounts(),
+  mode: "free", paused: false, sound: true, round: 0, feedback: "",
   added: freshCounts(), pending: freshCounts(), landed: freshCounts(),
   order: [], flights: [], passed: 0, nextSide: 0, untilDrop: 150,
   frame: 0, previousTime: null, won: false
@@ -113,17 +113,52 @@ nextGoal.textContent = "Otro reto ›";
 nextGoal.hidden = true;
 byId("hint").append(nextGoal);
 
+// Los primeros retos se resuelven copiando colores. Después el jugador
+// decide cuándo comprobar su respuesta y puede corregir una canica cada vez.
+const challenges = [
+  { kind: "copy", purple: 2, green: 1 }, { kind: "copy", purple: 1, green: 3 },
+  { kind: "copy", purple: 3, green: 2 }, { kind: "copy", purple: 4, green: 3 },
+  { kind: "missing", seed: 2, total: 5 }, { kind: "missing", seed: 4, total: 6 },
+  { kind: "total", total: 6 }, { kind: "double", seed: 3 },
+  { kind: "missing", seed: 3, total: 8 }, { kind: "total", total: 9 },
+  { kind: "double", seed: 5 }, { kind: "missing", seed: 6, total: 10 },
+  { kind: "total", total: 12 }, { kind: "double", seed: 6 },
+  { kind: "missing", seed: 7, total: 15 }, { kind: "total", total: 16 },
+  { kind: "double", seed: 9 }, { kind: "total", total: 20 }
+];
+function challenge() { return challenges[state.round - 1]; }
+function busy() { return state.flights.length > 0 || COLORS.some(c => state.pending[c] > 0); }
 function goalPips() {
   const container = byId("goals");
   container.replaceChildren();
   container.hidden = state.mode !== "challenge" || state.won;
   if (container.hidden) return;
+  const level = challenge();
+  const addPiece = (className, value) => {
+    const piece = document.createElement("span");
+    piece.className = className;
+    piece.textContent = value;
+    container.append(piece);
+  };
+  if (level.kind !== "copy") {
+    addPiece("math-chip purple", level.seed ?? "?");
+    if (level.kind === "double") {
+      addPiece("", "=");
+      addPiece("math-chip green", "?");
+    } else {
+      addPiece("", "+");
+      addPiece("math-chip green", "?");
+      addPiece("", "=");
+      addPiece("math-chip blue", level.total);
+    }
+    return;
+  }
   for (const color of COLORS) {
     const row = document.createElement("span");
     row.className = "goal-line " + color;
     row.setAttribute("role", "img");
-    row.setAttribute("aria-label", state.added[color] + " de " + state.goal[color] + (color === "purple" ? " moradas" : " verdes"));
-    for (let i = 0; i < state.goal[color]; i++) {
+    row.setAttribute("aria-label", state.added[color] + " de " + level[color] + (color === "purple" ? " moradas" : " verdes"));
+    for (let i = 0; i < level[color]; i++) {
       const dot = document.createElement("i");
       dot.className = i < state.added[color] ? "target filled" : "target";
       row.append(dot);
@@ -131,12 +166,57 @@ function goalPips() {
     container.append(row);
   }
 }
+function checkTools() {
+  const advanced = state.mode === "challenge" && challenge().kind !== "copy" && !state.won;
+  byId("attempt-tools").hidden = !advanced;
+  if (!advanced) return;
+  byId("check-sum").disabled = busy();
+  byId("undo").disabled = busy() || state.order.length <= (challenge().seed || 0);
+}
+function completed() {
+  const level = challenge();
+  if (level.kind === "copy") return COLORS.every(c => state.landed[c] === level[c]);
+  if (level.kind === "double") return state.landed.green === level.seed;
+  if (level.kind === "total") return state.order.length === level.total && COLORS.every(c => state.landed[c] > 0);
+  return state.order.length === level.total;
+}
+function win() {
+  state.won = true;
+  state.feedback = "";
+  controls();
+  tone(523, .14); tone(659, .16, .14); tone(784, .19, .3);
+}
+byId("check-sum").addEventListener("click", () => {
+  if (state.mode !== "challenge" || busy() || state.won) return;
+  if (completed()) { win(); announce("¡Lo lograste!"); return; }
+  const level = challenge();
+  if (level.kind === "total" && state.order.length === level.total) state.feedback = "Usa los dos colores";
+  else state.feedback = state.order.length > (level.total ?? level.seed * 2) ? "Quita una canica" : "Añade otra canica";
+  showHint();
+  announce(state.feedback);
+});
+byId("undo").addEventListener("click", () => {
+  if (state.mode !== "challenge" || state.won || busy() || state.order.length <= (challenge().seed || 0)) return;
+  const color = state.order.pop();
+  byId("collected").lastElementChild.remove();
+  state.landed[color]--;
+  state.added[color]--;
+  state.passed--;
+  byId("counter").textContent = state.passed;
+  byId("gear").setAttribute("transform", "rotate(" + state.passed * 30 + ")");
+  state.feedback = "";
+  score(); controls();
+});
 function showHint() {
   let words = "¡Toca una caja!";
   let symbol = "tap";
   if (state.won) { words = "¡Lo lograste!"; symbol = "star"; }
   else if (state.paused) { words = "En pausa"; symbol = "pause"; }
-  else if (state.mode === "challenge") { words = "Junta"; symbol = "star"; }
+  else if (state.mode === "challenge") {
+    const cues = { copy: "Copia", missing: "Completa", total: "Usa ambos", double: "Iguala" };
+    words = state.feedback || cues[challenge().kind];
+    symbol = "star";
+  }
   else if (COLORS.every(c => state.added[c] === CAPACITY)) { words = "¡Jardín lleno!"; symbol = "star"; }
   else if (COLORS.some(c => state.added[c] === CAPACITY)) { words = "¡Prueba la otra caja!"; }
   else if (state.added.purple + state.added.green > 0) { words = "Mantén para añadir más"; }
@@ -144,6 +224,10 @@ function showHint() {
   icon(byId("hint-icon"), symbol);
   nextGoal.hidden = !state.won;
   goalPips();
+  byId("level-count").hidden = state.mode !== "challenge";
+  byId("level-count").textContent = "★ " + state.round + " / " + challenges.length;
+  nextGoal.textContent = state.round === challenges.length ? "Volver a jugar" : "Otro reto ›";
+  checkTools();
 }
 function controls() {
   byId("free-mode").setAttribute("aria-pressed", String(state.mode === "free"));
@@ -160,7 +244,14 @@ function controls() {
   }
   showHint();
 }
-function maximum(color) { return state.mode === "challenge" ? state.goal[color] : CAPACITY; }
+function maximum(color) {
+  if (state.mode !== "challenge") return CAPACITY;
+  const level = challenge();
+  if (state.won) return state.added[color];
+  if (level.kind === "copy") return level[color];
+  if (level.seed && color === "purple") return level.seed;
+  return CAPACITY;
+}
 function stopHold(pointerId) {
   const hold = holds.get(pointerId);
   if (!hold) return;
@@ -175,15 +266,9 @@ function newRound(mode, changeGoal = false) {
   state.frame = 0;
   state.previousTime = null;
   if (mode === "challenge" && (changeGoal || state.round === 0)) {
-    state.round++;
-    if (state.round === 1) state.goal = { purple: 2, green: 1 };
-    else {
-      const max = Math.min(5, state.round + 1);
-      const goal = { purple: 1 + Math.floor(Math.random() * max), green: 1 + Math.floor(Math.random() * max) };
-      if (COLORS.every(c => goal[c] === state.goal[c])) goal.green = goal.green % max + 1;
-      state.goal = goal;
-    }
+    state.round = (state.round % challenges.length) + 1;
   }
+  state.feedback = "";
   state.mode = mode;
   state.paused = false;
   state.won = false;
@@ -201,12 +286,24 @@ function newRound(mode, changeGoal = false) {
   byId("collected").replaceChildren();
   byId("counter").textContent = "0";
   byId("gear").removeAttribute("transform");
+  if (mode === "challenge" && challenge().seed) {
+    const count = challenge().seed;
+    state.added.purple = count;
+    state.landed.purple = count;
+    state.passed = count;
+    ensureTray(count);
+    for (let i = 0; i < count; i++) {
+      byId("collected").append(makeBall("purple", positionInGrid(i, trayGrid, 200, 314)));
+      state.order.push("purple");
+    }
+    byId("counter").textContent = count;
+  }
   COLORS.forEach(drawQueue);
   score();
   controls();
-  announce(mode === "free" ? "Juego libre. Toca una caja." : "Junta " + state.goal.purple + " moradas y " + state.goal.green + " verdes.");
+  announce(mode === "free" ? "Juego libre. Toca una caja." : "Reto " + state.round + ". " + byId("hint-text").textContent);
 }
-function stopped() { return state.paused || guide.open || document.hidden; }
+function stopped() { return byId("play-screen").hidden || state.paused || guide.open || document.hidden; }
 function schedule() {
   if (!state.frame && !stopped() && (state.flights.length || COLORS.some(c => state.pending[c]))) {
     state.frame = requestAnimationFrame(tick);
@@ -218,7 +315,8 @@ function suspendFrames() {
   state.previousTime = null;
 }
 function add(color) {
-  if (guide.open || document.hidden || state.added[color] >= maximum(color)) return false;
+  if (byId("play-screen").hidden || guide.open || document.hidden || state.added[color] >= maximum(color)) return false;
+  state.feedback = "";
   state.added[color]++;
   state.pending[color]++;
   drawQueue(color);
@@ -318,11 +416,8 @@ function tick(time) {
   state.flights = airborne;
   if (state.flights.length || COLORS.some(c => state.pending[c])) { schedule(); return; }
   state.previousTime = null;
-  if (state.mode === "challenge" && COLORS.every(c => state.landed[c] === state.goal[c])) {
-    state.won = true;
-    controls();
-    tone(523, .14); tone(659, .16, .14); tone(784, .19, .30);
-  }
+  if (state.mode === "challenge" && challenge().kind === "copy" && completed()) win();
+  checkTools();
   announce((state.won ? "¡Lo lograste! " : "") + state.landed.purple + " más " + state.landed.green + " son " + state.order.length + ".");
 }
 
@@ -366,7 +461,7 @@ byId("pause").addEventListener("click", () => {
 });
 byId("reset").addEventListener("click", () => newRound(state.mode));
 byId("free-mode").addEventListener("click", () => { if (state.mode !== "free") newRound("free"); });
-byId("challenge-mode").addEventListener("click", () => { if (state.mode !== "challenge") newRound("challenge", true); });
+byId("challenge-mode").addEventListener("click", () => { if (state.mode !== "challenge") newRound("challenge"); });
 nextGoal.addEventListener("click", () => { if (state.won) newRound("challenge", true); });
 byId("sound").addEventListener("click", () => {
   state.sound = !state.sound;
@@ -378,61 +473,81 @@ byId("sound").addEventListener("click", () => {
 });
 
 const story = [
-  { fruit: "uva", title: "Una para Uvi", text: "Toca la caja morada. ¡Mira cómo baja su canica!", dots: ["purple"] },
-  { fruit: "pera", title: "Más para Lía", text: "Toca la caja verde. Deja el dedo para soltar muchas.", dots: ["green", "green", "green"] },
-  { fruit: "uva", title: "¡A sumar!", text: "Mira cuántas se juntaron. En Retos, llena los puntitos de cada color.", dots: ["purple", "+", "green", "=", "2"] }
+  { image: "panel-purple", narration: "¡Hola! Soy Uvi, la uva. Toca mi bote morado. Mira, pongo dos canicas. Una y dos." },
+  { image: "panel-green", narration: "Ahora le toca a Lía, la pera. Toca su bote verde para poner una canica más." },
+  { image: "panel-sum", narration: "¡Mira cómo bajan! Dos moradas y una verde se juntan en la caja azul. Una, dos, tres. ¡Ahora juega tú!" }
 ];
-const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+const voicePlayer = byId("story-audio");
+let voiceVersion = 0;
 function stopVoice() {
-  if (narration && canSpeak) {
+  voiceVersion++;
+  voicePlayer.pause();
+  if (narration && window.speechSynthesis) {
     narration.onerror = null;
-    speechSynthesis.cancel();
+    window.speechSynthesis.cancel();
     narration = null;
   }
+}
+function speakScene() {
+  stopVoice();
+  const version = voiceVersion;
+  byId("voice-note").textContent = "";
+  voicePlayer.currentTime = 0;
+  voicePlayer.play().catch(() => {
+    if (version !== voiceVersion || !guide.open) return;
+    if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+      narration = new SpeechSynthesisUtterance(story[storyIndex].narration);
+      narration.lang = "es-MX";
+      narration.rate = .9;
+      narration.onerror = () => { byId("voice-note").textContent = "Toca la bocina para intentar otra vez."; };
+      window.speechSynthesis.speak(narration);
+    } else byId("voice-note").textContent = "Toca la bocina para intentar otra vez.";
+  });
 }
 function showStory() {
   stopVoice();
   const page = story[storyIndex];
-  byId("story-fruit").setAttribute("href", "#" + page.fruit);
-  byId("story-title").textContent = page.title;
-  byId("story-text").textContent = page.text;
-  byId("next").textContent = storyIndex === story.length - 1 ? "¡A jugar!" : "Siguiente";
+  byId("scene-image").setAttribute("href", "#" + page.image);
+  byId("scene-description").textContent = page.narration;
+  voicePlayer.setAttribute("src", "audio/escena-" + (storyIndex + 1) + ".wav");
   byId("voice-note").textContent = "";
-  byId("listen").hidden = !canSpeak;
-  const demo = byId("story-demo");
-  demo.replaceChildren();
-  for (const item of page.dots) {
-    const piece = document.createElement("span");
-    if (COLORS.includes(item)) {
-      piece.className = item;
-      const orb = document.createElement("i");
-      orb.className = "orb";
-      piece.append(orb);
-    } else { piece.textContent = item; }
-    demo.append(piece);
-  }
+  byId("previous").disabled = storyIndex === 0;
+  const last = storyIndex === story.length - 1;
+  icon(byId("next"), last ? "play" : "next");
+  label(byId("next"), last ? "Jugar" : "Escena siguiente");
+  Array.from(byId("page-dots").children).forEach((dot, i) => dot.classList.toggle("current", i === storyIndex));
+  if (state.sound) speakScene();
 }
-byId("help-button").addEventListener("click", () => {
+function openGuide() {
   stopAllHolds(); suspendFrames();
-  storyIndex = 0; showStory(); guide.showModal();
+  storyIndex = 0;
+  guide.showModal();
+  showStory();
+}
+function enterGame() {
+  byId("home").hidden = true;
+  byId("play-screen").hidden = false;
+  byId("add-purple").focus({ preventScroll: true });
+  schedule();
+}
+byId("start-game").addEventListener("click", enterGame);
+byId("home-button").addEventListener("click", () => {
+  stopAllHolds(); suspendFrames();
+  byId("play-screen").hidden = true;
+  byId("home").hidden = false;
+  byId("start-game").focus({ preventScroll: true });
 });
+byId("menu-guide").addEventListener("click", openGuide);
+byId("help-button").addEventListener("click", openGuide);
 byId("close-guide").addEventListener("click", () => guide.close());
 guide.addEventListener("close", () => { stopVoice(); schedule(); });
+byId("previous").addEventListener("click", () => { if (storyIndex > 0) { storyIndex--; showStory(); } });
 byId("next").addEventListener("click", () => {
-  if (storyIndex === story.length - 1) guide.close();
-  else { storyIndex++; showStory(); }
+  if (storyIndex === story.length - 1) {
+    guide.close();
+    enterGame();
+  } else { storyIndex++; showStory(); }
 });
-byId("listen").addEventListener("click", () => {
-  if (!canSpeak) return;
-  stopVoice();
-  const page = story[storyIndex];
-  narration = new SpeechSynthesisUtterance(page.title + ". " + page.text);
-  narration.lang = "es-MX";
-  narration.rate = .87;
-  const voice = speechSynthesis.getVoices().find(v => /^es(-|_)/i.test(v.lang));
-  if (voice) narration.voice = voice;
-  narration.onerror = () => { byId("voice-note").textContent = "La voz no está disponible."; };
-  speechSynthesis.speak(narration);
-});
+byId("listen").addEventListener("click", speakScene);
 
 newRound("free");

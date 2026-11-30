@@ -129,3 +129,74 @@ h2 { font-size: 25px; letter-spacing: -.04em }
   .friend { width: 11% }
 }
 @media (prefers-reduced-motion: reduce) { *,*::after { animation: none !important; transition: none !important } }
+
+/* Portada y fruti novela */
+#home { min-height: 80svh; display: grid; align-items: center; }
+.cover {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1.1fr;
+  gap: 20px; align-items: center; padding: clamp(24px,5vw,64px);
+  background: #fff8e6; border: 2px solid #8c9b83; border-radius: 32px;
+  box-shadow: 0 6px 0 #b4c3af, 0 15px 42px #4b655416;
+}
+.cover-copy { align-self: end }
+.cover-copy .brand { color: #5e7258; font-size: 12px; letter-spacing: .22em; margin-bottom: 14px }
+.cover h1 { color: #344f48; font-size: clamp(48px,7.2vw,81px); line-height: .94; letter-spacing: -.068em }
+.cover-art { display: block; width: 100%; height: auto; border-radius: 21px; grid-column: 2; grid-row: 1 / 3 }
+.menu-actions { display: flex; flex-wrap: wrap; gap: 10px; align-self: start }
+.menu-btn, #check-sum { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 8px 17px; background: #fffdf5; border: 1.5px solid #9cafa0; border-radius: 15px; font-size: 17px; font-weight: bold; box-shadow: 0 3px 0 #b6c4ac }
+#start-game,#check-sum { background: #446954; color: #fffcef; border-color: #395b48; box-shadow: 0 3px 0 #324f40 }
+.menu-btn:active,#check-sum:active { transform: translateY(2px); box-shadow: none }
+#guide { width: min(445px,calc(100% - 22px)); }
+#guide .guide-top h2 { font-size: 21px }
+#story-art { display: block; width: 100%; height: auto; margin: 13px 0 16px; border-radius: 21px; background: #f2ead6 }
+.guide-actions #previous .icon { transform: rotate(180deg) }
+#page-dots { display: flex; gap: 5px; margin-inline: 4px auto }
+#page-dots i { width: 8px; height: 8px; border-radius: 6px; background: #d6ddce }
+#page-dots .current { width: 18px; background: #66856a }
+.guide-actions #next { padding: 0; }
+.guide-actions button:disabled,#attempt-tools button:disabled { opacity: .45 }
+.pour { animation: pour-marble 2.6s ease-in infinite; transform: translate(12px,5px) }
+@keyframes pour-marble {
+  0%,14% { transform: translate(0,0); opacity: 1 }
+  39% { transform: translate(26px,10px) }
+  74%,94% { transform: translate(39px,79px); opacity: 1 }
+  99% { transform: translate(39px,79px); opacity: 0 }
+}
+/* Objetivos breves y controles de corrección para los retos. */
+#level-count { position: absolute; top: 12px; left: 12px; color: #48573c; border-radius: 16px; background: #fffbeb; padding: 5px 9px; font-size: 12px; font-weight: 700 }
+#goals { font-weight: bold }
+.math-chip { min-width: 25px; padding: 3px 5px; border-radius: 7px; background: var(--lite); color: var(--edge); text-align: center }
+.math-chip.blue { background: #d5e8f6; color: #365c7b }
+#attempt-tools { display: flex; align-items: center; justify-content: center; gap: 9px; padding: 7px 0; background: #f8f6e7; }
+#check-sum { min-height: 44px; font-size: 15px }
+@media (max-width: 700px) {
+  #home { min-height: calc(95svh - 22px) }
+  .cover { grid-template-columns: 1fr; gap: 19px; padding: clamp(18px,6vw,32px); text-align: center; }
+  .cover-art { grid-column: 1; grid-row: 2 }
+  .cover-copy .brand { margin: 0 0 8px; font-size: 10px }
+  .cover h1 { font-size: clamp(40px,11vw,65px) }
+  .menu-actions { justify-content: center }
+  .menu-btn { flex: 1 0 auto; padding-inline: 11px; }
+  .top-tools { gap: 3px }
+  .top:has(#home-button) .identity .logo { display: none }
+  #level-count { position: static; padding: 3px 9px }
+  #goals { gap: 4px }
+  #hint { flex-wrap: wrap; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  #home { min-height: 90svh }
+  .cover { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; text-align: left; padding: 13px 19px; gap: 12px; }
+  .cover h1 { font-size: clamp(33px,6vw,56px) }
+  .cover-art { grid-column: 2; grid-row: 1 / 3; max-height: 65svh }
+  .menu-actions { justify-content: start }
+  .menu-btn { flex: none; font-size: 15px; padding-inline: 9px; min-height: 44px }
+  #guide { width: min(350px,76vw) }
+  #story-art { max-height: 48svh; margin: 4px 0 7px }
+  #attempt-tools { grid-column: 1; grid-row: 2; padding: 3px }
+  .dock { grid-column: 2; grid-row: 1 / 3 }
+  #level-count { position: absolute; font-size: 10px; top: 5px; left: 5px }
+  .console:has(#attempt-tools:not([hidden])) .toy { width: min(75%,calc((100svh - 195px) * 1.16)); min-width: 147px }
+}
+@media (prefers-reduced-motion: reduce) { .pour { animation: none; transform: translate(28px,19px) } }
+
+
